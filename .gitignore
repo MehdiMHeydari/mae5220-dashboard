@@ -1,4 +1,5 @@
 node_modules
+**/node_modules
 dist
 .DS_Store
 .vite
@@ -8,3 +9,4 @@ dist
 .env.*.local
 .vscode
 .idea
+.claude

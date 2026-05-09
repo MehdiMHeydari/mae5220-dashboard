@@ -12,11 +12,15 @@
  *   status: 'active' | 'stationary' | 'alert'
  */
 
-// Kept for later — re-enable to bring back the 12 mock cows alongside/instead of the live collar.
+// Available services (swap one in by uncommenting the matching createX line below):
+//   createMockDataService  — 12 mock cows, no hardware
+//   createLiveCollarService — single cow driven by USB Web Serial (dev/demo)
+//   createTtnDataService    — single cow driven by The Things Network via local bridge
 // import { createMockDataService } from './mockDataService';
-import { createLiveCollarService } from './liveCollarService';
+// import { createLiveCollarService } from './liveCollarService';
+import { createTtnDataService } from './ttnDataService';
 
-const service = createLiveCollarService();
+const service = createTtnDataService();
 
 export const getCows = service.getCows;
 export const subscribeToCowUpdates = service.subscribeToCowUpdates;
