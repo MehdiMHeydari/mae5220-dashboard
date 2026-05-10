@@ -31,7 +31,7 @@ export default function CowCard({ cow }) {
       </div>
 
       <div className={styles.right}>
-        <BatteryIcon percent={cow.battery} />
+        <BatteryIcon percent={cow.battery} voltage={cow.batteryV} />
       </div>
     </div>
   );

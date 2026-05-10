@@ -54,14 +54,27 @@ export function createTtnDataService() {
 
   function applyUplink(msg) {
     if (msg.type !== 'gps') return;
-    const { lat, lon, hAcc, speed, fixType, siv } = msg;
+    const { lat, lon, hAcc, speed, fixType, siv, battery_v } = msg;
+
+    // Convert LiPo voltage (3.0V empty .. 4.2V full) to a 0-100% level
+    if (battery_v != null) {
+      const pct = Math.max(0, Math.min(100, ((battery_v - 3.0) / 1.2) * 100));
+      cow.battery = pct;
+      cow.batteryV = battery_v;
+      status.battery_v = battery_v;
+    }
 
     status.fixType = Number.isFinite(fixType) ? fixType : 0;
     status.siv = Number.isFinite(siv) ? siv : 0;
     status.hAcc = Number.isFinite(hAcc) ? hAcc : null;
     status.lastLineAt = Date.now();
 
-    const hasFix = status.fixType >= 2 && Number.isFinite(lat) && Number.isFinite(lon);
+    // Accept any non-zero, finite coords -- some firmware reports stale cached
+    // lat/lon with fixType=0 after losing a fix. Better to show last-known than
+    // freeze on the default map center.
+    const coordsValid = Number.isFinite(lat) && Number.isFinite(lon)
+                        && (lat !== 0 || lon !== 0);
+    const hasFix = (status.fixType >= 2 || coordsValid) && coordsValid;
 
     if (hasFix) {
       if (cow.hasFix) {

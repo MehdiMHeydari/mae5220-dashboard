@@ -1,7 +1,7 @@
 import { batteryColor } from '../../utils/formatters';
 import styles from './BatteryIcon.module.css';
 
-export default function BatteryIcon({ percent }) {
+export default function BatteryIcon({ percent, voltage }) {
   const pct = Math.round(percent);
   return (
     <div className={styles.battery}>
@@ -14,7 +14,12 @@ export default function BatteryIcon({ percent }) {
           }}
         />
       </div>
-      <span className={styles.label}>{pct}%</span>
+      <span className={styles.label}>
+        {pct}%
+        {voltage != null && (
+          <span className={styles.voltage}> ({voltage.toFixed(2)}V)</span>
+        )}
+      </span>
     </div>
   );
 }

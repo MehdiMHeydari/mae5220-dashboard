@@ -128,6 +128,11 @@ export default function CowPopup({ cow }) {
                 }} />
               </div>
               {Math.round(cow.battery)}%
+              {cow.batteryV != null && (
+                <span style={{ color: 'var(--text-tertiary)', fontWeight: 400, fontSize: '10px', marginLeft: 4 }}>
+                  ({cow.batteryV.toFixed(2)}V)
+                </span>
+              )}
             </div>
           </div>
           <div>

@@ -24,3 +24,10 @@
   color: var(--text-tertiary);
   font-variant-numeric: tabular-nums;
 }
+
+.voltage {
+  font-size: 9px;
+  font-weight: 400;
+  opacity: 0.75;
+  margin-left: 2px;
+}

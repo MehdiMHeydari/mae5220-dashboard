@@ -38,7 +38,8 @@ function decodePayload(b) {
   const fxSiv   = b[10];
   const fixType = (fxSiv >> 5) & 0x07;
   const siv     = fxSiv & 0x1F;
-  return { lat, lon, hAcc, speed, fixType, siv };
+  const battery_v = b.length >= 12 ? b[11] / 50.0 : null;   // volts
+  return { lat, lon, hAcc, speed, fixType, siv, battery_v };
 }
 
 const url = `mqtts://${TTN_HOST}:8883`;
@@ -68,10 +69,14 @@ client.on('message', (topic, payloadBuf) => {
     const uplink = msg.uplink_message;
     if (!uplink) return;
 
-    let decoded = uplink.decoded_payload;
-    if (!decoded && uplink.frm_payload) {
+    // Always decode from raw bytes -- our decoder is the source of truth
+    // for the schema (TTN's payload formatter may be older or missing).
+    let decoded = null;
+    if (uplink.frm_payload) {
       const bytes = Buffer.from(uplink.frm_payload, 'base64');
       decoded = decodePayload(bytes);
+    } else if (uplink.decoded_payload) {
+      decoded = uplink.decoded_payload;
     }
     if (!decoded) return;
 
@@ -85,6 +90,7 @@ client.on('message', (topic, payloadBuf) => {
       speed: decoded.speed_mps ?? decoded.speed,
       fixType: decoded.fixType,
       siv: decoded.siv,
+      battery_v: decoded.battery_v ?? null,
     };
     lastUpdate = update;
     console.log('[bridge] uplink:', update);
